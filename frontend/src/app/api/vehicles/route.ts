@@ -4,7 +4,7 @@ import { execute_kw } from '@/lib/odoo';
 export async function GET() {
   try {
     const vehicles = await execute_kw('fleet.vehicle', 'search_read', [[]], { 
-      fields: ['license_plate', 'model_id', 'odometer', 'description', 'state_id'],
+      fields: ['license_plate', 'model_id', 'odometer', 'description', 'state_id', 'image_1920'],
       limit: 50
     });
 
@@ -13,17 +13,100 @@ export async function GET() {
       const descClean = v.description ? v.description.replace(/<[^>]*>?/gm, '') : '';
       return {
         id: v.license_plate || 'UNKNOWN',
+        odoo_id: v.id,
         model: v.model_id ? v.model_id[1] : 'Unknown Model',
         type: descClean.includes('Type:') ? descClean.split('|')[0].replace('Type:', '').trim() : 'Standard',
         capacity: descClean.includes('Capacity:') ? descClean.split('Capacity:')[1].trim() : 'N/A',
         odo: v.odometer || 0,
-        status: v.state_id ? v.state_id[1] : 'Available'
+        status: v.state_id ? v.state_id[1] : 'Available',
+        image: v.image_1920 || null
       };
     });
 
     return NextResponse.json({ success: true, data: formattedVehicles });
   } catch (error: any) {
     console.error("Odoo API Error:", error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const { license_plate, model_name, type, capacity, odometer, image_base64 } = body;
+
+    // 1. Find or create the model in Odoo
+    const modelSearch = await execute_kw('fleet.vehicle.model', 'search', [[['name', '=', model_name]]]);
+    let modelId = modelSearch[0];
+    if (!modelId) {
+       // Just fallback to the first model if it doesn't exist for demo purposes, 
+       // or create it. Let's just create it under a Generic brand.
+       const brandSearch = await execute_kw('fleet.vehicle.model.brand', 'search', [[]]);
+       let brandId = brandSearch[0];
+       modelId = await execute_kw('fleet.vehicle.model', 'create', [{ name: model_name, brand_id: brandId }]);
+    }
+
+    // 2. Format description
+    const description = `Type: ${type} | Capacity: ${capacity}`;
+
+    // 3. Prepare vehicle payload
+    const payload: any = {
+      license_plate,
+      model_id: modelId,
+      odometer: parseInt(odometer) || 0,
+      description
+    };
+
+    // Strip the "data:image/jpeg;base64," prefix if it exists before sending to Odoo
+    if (image_base64) {
+      const base64Data = image_base64.split(',')[1] || image_base64;
+      payload.image_1920 = base64Data;
+    }
+
+    const newVehicleId = await execute_kw('fleet.vehicle', 'create', [payload]);
+
+    return NextResponse.json({ success: true, id: newVehicleId });
+
+  } catch (error: any) {
+    console.error("Odoo POST Error:", error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function PUT(req: Request) {
+  try {
+    const body = await req.json();
+    const { odoo_id, license_plate, model_name, type, capacity, odometer, image_base64 } = body;
+
+    if (!odoo_id) throw new Error("Missing odoo_id for update");
+
+    const payload: any = {};
+    if (license_plate) payload.license_plate = license_plate;
+    if (odometer) payload.odometer = parseInt(odometer) || 0;
+    if (type || capacity) payload.description = `Type: ${type || 'Standard'} | Capacity: ${capacity || 'N/A'}`;
+
+    if (model_name) {
+      const modelSearch = await execute_kw('fleet.vehicle.model', 'search', [[['name', '=', model_name]]]);
+      let modelId = modelSearch[0];
+      if (!modelId) {
+         const brandSearch = await execute_kw('fleet.vehicle.model.brand', 'search', [[]]);
+         let brandId = brandSearch[0];
+         modelId = await execute_kw('fleet.vehicle.model', 'create', [{ name: model_name, brand_id: brandId }]);
+      }
+      payload.model_id = modelId;
+    }
+
+    if (image_base64 && image_base64.length > 100) {
+      const base64Data = image_base64.split(',')[1] || image_base64;
+      payload.image_1920 = base64Data;
+    }
+
+    const success = await execute_kw('fleet.vehicle', 'write', [[parseInt(odoo_id)], payload]);
+
+    return NextResponse.json({ success: true });
+
+  } catch (error: any) {
+    console.error("Odoo PUT Error:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
