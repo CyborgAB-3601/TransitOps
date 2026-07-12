@@ -17,7 +17,7 @@ const WEEKLY_TRIPS = [
 ];
 
 export default function Dashboard() {
-  const [stats, setStats] = useState({ vehicles: 0, drivers: 0, activeTrips: 0 });
+  const [stats, setStats] = useState<any>({ vehicles: 0, drivers: 0, activeTrips: 0, nonOperational: 0, weeklyTrips: null });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
