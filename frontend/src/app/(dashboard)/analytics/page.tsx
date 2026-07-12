@@ -197,7 +197,10 @@ export default function Analytics() {
                 <YAxis stroke="var(--text-secondary)" tickLine={false} axisLine={false} fontSize={12} tickFormatter={(value) => `₹${value}`} />
                 <Tooltip 
                   contentStyle={{ backgroundColor: 'white', border: '1px solid #eee', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                  formatter={(value: number) => [`₹${value.toFixed(2)}`, 'Spent']}
+                  formatter={(value: any) => {
+                    const numVal = typeof value === 'number' ? value : 0;
+                    return [`₹${numVal.toFixed(2)}`, 'Spent'];
+                  }}
                 />
                 <Area type="monotone" dataKey="spend" stroke="#8b5cf6" strokeWidth={3} fillOpacity={1} fill="url(#colorSpend)" />
               </AreaChart>
