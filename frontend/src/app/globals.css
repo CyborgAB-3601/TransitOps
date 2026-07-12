@@ -1,114 +1,196 @@
 :root {
-  --bg-dark: #121212;
-  --bg-surface: #1e1e1e;
-  --bg-surface-light: #2c2c2c;
-  --text-primary: #ffffff;
-  --text-secondary: #aaaaaa;
-  --accent-primary: #ff9900;
-  --accent-hover: #e68a00;
-  --border-color: #333333;
+  --bg-main: #f4f6fa;
+  --bg-card: rgba(255, 255, 255, 0.95);
+  --bg-card-hover: #ffffff;
   
-  --status-available: #22c55e;
-  --status-trip: #ff9900;
-  --status-shop: #ef4444;
-  --status-retired: #6b7280;
+  --text-primary: #1a1a24;
+  --text-secondary: #71717a;
+  
+  --accent-mint: #a8e6cf;
+  --accent-blue: #a3c2f0;
+  --accent-lavender: #dcd6f7;
+  
+  --status-available: #a8e6cf;
+  --status-trip: #a3c2f0;
+  --status-shop: #ffcda3;
+  --status-retired: #e4e4e7;
+  
+  --shadow-soft: 0 10px 40px rgba(0, 0, 0, 0.03);
+  --shadow-hover: 0 20px 50px rgba(0, 0, 0, 0.06);
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 8px;
+  
+  --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
-  background-color: var(--bg-dark);
-  color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   margin: 0;
   padding: 0;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: inherit;
   -webkit-font-smoothing: antialiased;
 }
 
-* {
+/* Layout Framework */
+.layout-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  padding: 16px;
   box-sizing: border-box;
+  gap: 16px;
 }
 
-/* Custom Scrollbar for sleek look */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg-dark);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border-color);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--bg-surface-light);
+.main-content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
 }
 
-/* UI Utilities */
-.btn-primary {
-  background-color: var(--accent-primary);
-  color: var(--bg-dark);
-  border: none;
-  border-radius: 8px;
-  padding: 10px 20px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-.btn-primary:hover {
-  background-color: var(--accent-hover);
-  transform: translateY(-1px);
+.page-content {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 24px;
 }
 
+/* Glassmorphic Bento Cards */
 .card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-soft);
+  transition: var(--transition-smooth);
 }
 
-.pill {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+  background: var(--bg-card-hover);
 }
 
-.pill-available { background-color: rgba(34, 197, 94, 0.2); color: var(--status-available); border: 1px solid var(--status-available); }
-.pill-on-trip { background-color: rgba(255, 153, 0, 0.2); color: var(--status-trip); border: 1px solid var(--status-trip); }
-.pill-in-shop { background-color: rgba(239, 68, 68, 0.2); color: var(--status-shop); border: 1px solid var(--status-shop); }
-.pill-retired { background-color: rgba(107, 114, 128, 0.2); color: var(--status-retired); border: 1px solid var(--status-retired); }
+.bento-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: minmax(100px, auto);
+}
 
+/* Animations */
+.fade-in {
+  animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Typography Overrides */
+h1, h2, h3 {
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+/* Buttons */
+.btn-primary {
+  background-color: var(--text-primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.btn-primary:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+}
+
+/* Forms & Inputs */
+input, select {
+  background-color: rgba(0,0,0,0.02) !important;
+  border: 1px solid rgba(0,0,0,0.05) !important;
+  color: var(--text-primary) !important;
+  transition: var(--transition-smooth);
+}
+input:focus, select:focus {
+  outline: none;
+  background-color: white !important;
+  border-color: var(--accent-blue) !important;
+  box-shadow: 0 0 0 3px rgba(163, 194, 240, 0.3);
+}
+
+/* Tables */
 .table-container {
-  width: 100%;
   overflow-x: auto;
 }
-
 table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 8px;
 }
-
 th {
   text-align: left;
-  padding: 16px;
+  padding: 12px 16px;
   color: var(--text-secondary);
-  border-bottom: 2px solid var(--border-color);
-  font-weight: 600;
+  font-weight: 500;
+  font-size: 0.85rem;
   text-transform: uppercase;
-  font-size: 0.75rem;
   letter-spacing: 0.05em;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
 }
-
 td {
   padding: 16px;
-  border-bottom: 1px solid var(--border-color);
-  color: var(--text-primary);
+  background-color: transparent;
+  transition: var(--transition-smooth);
+}
+tr tbody {
+  border-radius: var(--radius-md);
+}
+tbody tr {
+  transition: var(--transition-smooth);
+}
+tbody tr:hover {
+  background-color: rgba(0,0,0,0.015);
 }
 
-tr:hover td {
-  background-color: var(--bg-surface-light);
+/* Pills */
+.pill {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-block;
+}
+.pill-available {
+  background-color: var(--accent-mint);
+  color: #004d30;
+}
+.pill-on-trip {
+  background-color: var(--accent-blue);
+  color: #002c66;
+}
+.pill-in-shop {
+  background-color: var(--status-shop);
+  color: #663300;
+}
+.pill-retired {
+  background-color: var(--status-retired);
+  color: #3f3f46;
 }

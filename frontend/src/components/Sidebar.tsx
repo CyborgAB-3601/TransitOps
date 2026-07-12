@@ -1,84 +1,61 @@
 "use client";
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { 
-  MdDashboard, 
-  MdDirectionsCar, 
-  MdPerson, 
-  MdRoute, 
-  MdBuild, 
-  MdLocalGasStation, 
-  MdInsertChart, 
-  MdSettings 
-} from 'react-icons/md';
-import { FaTruckMoving } from 'react-icons/fa';
-
-const NAV_ITEMS = [
-  { label: 'Dashboard', path: '/', icon: <MdDashboard /> },
-  { label: 'Fleet', path: '/vehicles', icon: <MdDirectionsCar /> },
-  { label: 'Drivers', path: '/drivers', icon: <MdPerson /> },
-  { label: 'Trips', path: '/trips', icon: <MdRoute /> },
-  { label: 'Maintenance', path: '/maintenance', icon: <MdBuild /> },
-  { label: 'Fuel & Expenses', path: '/expenses', icon: <MdLocalGasStation /> },
-  { label: 'Analytics', path: '/analytics', icon: <MdInsertChart /> },
-  { label: 'Settings', path: '/settings', icon: <MdSettings /> },
-];
 
 export default function Sidebar() {
   const pathname = usePathname();
 
+  const links = [
+    { name: 'Dashboard', href: '/' },
+    { name: 'Vehicles', href: '/vehicles' },
+    { name: 'Drivers', href: '/drivers' },
+    { name: 'Trips', href: '/trips' },
+    { name: 'Maintenance', href: '/maintenance' },
+    { name: 'Fuel & Expenses', href: '/expenses' },
+    { name: 'Analytics', href: '/analytics' },
+    { name: 'Settings', href: '/settings' },
+  ];
+
   return (
-    <aside style={{
-      width: '240px',
-      backgroundColor: 'var(--bg-surface)',
-      borderRight: '1px solid var(--border-color)',
-      display: 'flex',
-      flexDirection: 'column',
-      padding: '24px 0'
-    }}>
-      <div style={{ padding: '0 24px', marginBottom: '32px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <div style={{ color: 'var(--accent-primary)', fontSize: '24px' }}>
-          <FaTruckMoving />
-        </div>
-        <h1 style={{ fontSize: '1.25rem', fontWeight: 'bold', margin: 0, color: 'var(--text-primary)' }}>
-          TransitOps
-        </h1>
+    <aside className="card" style={{ width: '260px', display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box' }}>
+      <div style={{ marginBottom: '40px', padding: '0 12px' }}>
+        <h2 style={{ color: 'var(--text-primary)', margin: 0, fontSize: '1.5rem', letterSpacing: '-0.5px' }}>
+          Transit<span style={{ color: 'var(--accent-blue)' }}>Ops</span>
+        </h2>
       </div>
 
-      <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px', padding: '0 12px' }}>
-        {NAV_ITEMS.map((item) => {
-          const isActive = pathname === item.path;
+      <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+        {links.map((link) => {
+          const isActive = pathname === link.href;
           return (
             <Link 
-              key={item.path} 
-              href={item.path}
+              key={link.name} 
+              href={link.href}
               style={{
+                textDecoration: 'none',
+                padding: '12px 16px',
+                borderRadius: '12px',
+                color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                backgroundColor: isActive ? 'rgba(0,0,0,0.04)' : 'transparent',
+                fontWeight: isActive ? 600 : 500,
+                transition: 'all 0.3s ease',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '12px',
-                padding: '12px',
-                borderRadius: '8px',
-                textDecoration: 'none',
-                color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-                backgroundColor: isActive ? 'rgba(255,153,0,0.1)' : 'transparent',
-                borderLeft: isActive ? '3px solid var(--accent-primary)' : '3px solid transparent',
-                fontWeight: isActive ? 600 : 500,
-                transition: 'all 0.2s ease',
+                gap: '12px'
               }}
             >
-              <div style={{ fontSize: '1.25rem', color: isActive ? 'var(--accent-primary)' : 'inherit' }}>
-                {item.icon}
-              </div>
-              {item.label}
+              {link.name}
             </Link>
-          )
+          );
         })}
       </nav>
-      
-      <div style={{ padding: '24px', borderTop: '1px solid var(--border-color)', marginTop: 'auto' }}>
-        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-          Logged in as<br/>
-          <strong style={{ color: 'var(--text-primary)' }}>Fleet Manager</strong>
+
+      <div style={{ marginTop: 'auto', padding: '16px', backgroundColor: 'rgba(0,0,0,0.02)', borderRadius: '12px' }}>
+        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>System Status</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+          <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--accent-mint)' }}></div>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>All Systems Operational</span>
         </div>
       </div>
     </aside>

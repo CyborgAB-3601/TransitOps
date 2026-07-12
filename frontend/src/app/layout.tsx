@@ -1,31 +1,34 @@
-import type { Metadata } from 'next'
-import './globals.css'
-import Sidebar from '@/components/Sidebar'
-import Topbar from '@/components/Topbar'
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import './globals.css';
+import Sidebar from '@/components/Sidebar';
+import Topbar from '@/components/Topbar';
+
+const inter = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'] });
 
 export const metadata: Metadata = {
-  title: 'TransitOps',
+  title: 'TransitOps Platform',
   description: 'Smart Transport Operations Platform',
-}
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="en">
-      <body>
-        <div style={{ display: 'flex', height: '100vh', width: '100vw' }}>
+      <body className={inter.className}>
+        <div className="layout-container">
           <Sidebar />
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-dark)' }}>
+          <div className="main-content-wrapper">
             <Topbar />
-            <main style={{ flex: 1, padding: '24px', overflowY: 'auto' }}>
+            <main className="page-content fade-in">
               {children}
             </main>
           </div>
         </div>
       </body>
     </html>
-  )
+  );
 }
