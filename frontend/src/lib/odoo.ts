@@ -1,3 +1,4 @@
+// @ts-ignore
 import xmlrpc from 'xmlrpc';
 
 // Environment variables from your .env.local file
@@ -15,7 +16,7 @@ const modelsClient = xmlrpc.createClient({ url: `${url}/xmlrpc/2/object` });
  */
 export const authenticate = (): Promise<number> => {
   return new Promise((resolve, reject) => {
-    commonClient.methodCall('authenticate', [db, username, password, {}], (error, uid) => {
+    commonClient.methodCall('authenticate', [db, username, password, {}], (error: any, uid: any) => {
       if (error || !uid) {
         reject(error || new Error('Authentication failed'));
       } else {
@@ -33,7 +34,7 @@ export const authenticate = (): Promise<number> => {
 export const execute_kw = async (model: string, method: string, args: any[] = [], kwargs: any = {}): Promise<any> => {
   const uid = await authenticate();
   return new Promise((resolve, reject) => {
-    modelsClient.methodCall('execute_kw', [db, uid, password, model, method, args, kwargs], (error, result) => {
+    modelsClient.methodCall('execute_kw', [db, uid, password, model, method, args, kwargs], (error: any, result: any) => {
       if (error) {
         reject(error);
       } else {
