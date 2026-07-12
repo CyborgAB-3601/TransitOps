@@ -1,0 +1,114 @@
+:root {
+  --bg-dark: #121212;
+  --bg-surface: #1e1e1e;
+  --bg-surface-light: #2c2c2c;
+  --text-primary: #ffffff;
+  --text-secondary: #aaaaaa;
+  --accent-primary: #ff9900;
+  --accent-hover: #e68a00;
+  --border-color: #333333;
+  
+  --status-available: #22c55e;
+  --status-trip: #ff9900;
+  --status-shop: #ef4444;
+  --status-retired: #6b7280;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Custom Scrollbar for sleek look */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--bg-surface-light);
+}
+
+/* UI Utilities */
+.btn-primary {
+  background-color: var(--accent-primary);
+  color: var(--bg-dark);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pill-available { background-color: rgba(34, 197, 94, 0.2); color: var(--status-available); border: 1px solid var(--status-available); }
+.pill-on-trip { background-color: rgba(255, 153, 0, 0.2); color: var(--status-trip); border: 1px solid var(--status-trip); }
+.pill-in-shop { background-color: rgba(239, 68, 68, 0.2); color: var(--status-shop); border: 1px solid var(--status-shop); }
+.pill-retired { background-color: rgba(107, 114, 128, 0.2); color: var(--status-retired); border: 1px solid var(--status-retired); }
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  padding: 16px;
+  color: var(--text-secondary);
+  border-bottom: 2px solid var(--border-color);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+td {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+tr:hover td {
+  background-color: var(--bg-surface-light);
+}
