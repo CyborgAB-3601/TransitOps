@@ -20,10 +20,17 @@ export default function LoginPage() {
     setTimeout(() => {
       setLoading(false);
       localStorage.setItem('userRole', role);
+      if (role === 'Driver') {
+        // Mock driver identity by saving the email field as their name for demo purposes, 
+        // or default to Abhinav if empty.
+        localStorage.setItem('driverName', email || 'Abhinav');
+      }
       if (role === 'Financial Analyst') {
         router.push('/analytics');
       } else if (role === 'Safety Officer') {
         router.push('/safety');
+      } else if (role === 'Driver') {
+        router.push('/driver-dashboard');
       } else {
         router.push('/'); // Redirect to dashboard
       }
@@ -159,19 +166,22 @@ export default function LoginPage() {
                 </div>
               )}
               
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <label style={{ fontSize: '0.9rem', fontWeight: 500, color: '#334155' }}>Email Address</label>
-                <input 
-                  type="email" 
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder="name@company.com" 
-                  required
-                  style={{ padding: '14px 16px', borderRadius: '12px', border: '1px solid #cbd5e1', fontSize: '1rem', outline: 'none', transition: 'border-color 0.2s' }}
-                  onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-                  onBlur={(e) => e.target.style.borderColor = '#cbd5e1'}
-                />
-              </div>
+              {/* Email / Driver Name */}
+            <div style={{ marginBottom: '20px' }}>
+              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#334155', marginBottom: '8px' }}>
+                {role === 'Driver' ? 'Driver Name (e.g. Abhinav)' : 'Email Address'}
+              </label>
+              <input 
+                type={role === 'Driver' ? 'text' : 'email'}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={role === 'Driver' ? 'Enter your driver name' : 'admin@transitops.com'}
+                required
+                style={{ width: '100%', padding: '12px 16px', borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '1rem', outline: 'none', transition: 'border 0.2s', boxSizing: 'border-box' }}
+                onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
+                onBlur={(e) => e.target.style.borderColor = '#cbd5e1'}
+              />
+            </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

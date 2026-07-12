@@ -20,8 +20,7 @@ export default function Sidebar() {
       { name: 'Maintenance', href: '/maintenance' },
       { name: 'Fuel & Expenses', href: '/expenses' },
       { name: 'Analytics', href: '/analytics' },
-      { name: 'Safety', href: '/safety' },
-      { name: 'Settings', href: '/settings' },
+      { name: 'Safety', href: '/safety' }
     ];
 
     if (role === 'Safety Officer') {
@@ -29,6 +28,10 @@ export default function Sidebar() {
         { name: 'Safety', href: '/safety' },
         { name: 'Vehicles', href: '/vehicles' },
         { name: 'Maintenance', href: '/maintenance' }
+      ];
+    } else if (role === 'Driver') {
+      displayLinks = [
+        { name: 'My Dashboard', href: '/driver-dashboard' }
       ];
     }
 

@@ -101,16 +101,38 @@ export default function Expenses() {
   const fleetFuelSpend = logs.filter(l => isFuel(l.type)).reduce((acc, l) => acc + parseFloat(l.cost.replace(/[\$₹]/g, '')), 0);
   const fleetMaintSpend = logs.filter(l => !isFuel(l.type)).reduce((acc, l) => acc + parseFloat(l.cost.replace(/[\$₹]/g, '')), 0);
 
-  // Mocking past 6 days + today's real spend for the CSS Graph
-  const graphData = [
-    { day: 'Mon', amount: fleetFuelSpend * 0.4 },
-    { day: 'Tue', amount: fleetFuelSpend * 0.7 },
-    { day: 'Wed', amount: fleetFuelSpend * 0.2 },
-    { day: 'Thu', amount: fleetFuelSpend * 0.9 },
-    { day: 'Fri', amount: fleetFuelSpend * 0.5 },
-    { day: 'Sat', amount: fleetFuelSpend * 0.3 },
-    { day: 'Sun', amount: fleetFuelSpend } // Today
+  // Dynamic past 7 days fuel spend for the CSS Graph
+  const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const rawGraphData = [
+    { day: 'Mon', amount: 0 },
+    { day: 'Tue', amount: 0 },
+    { day: 'Wed', amount: 0 },
+    { day: 'Thu', amount: 0 },
+    { day: 'Fri', amount: 0 },
+    { day: 'Sat', amount: 0 },
+    { day: 'Sun', amount: 0 }
   ];
+
+  logs.filter(l => isFuel(l.type)).forEach(log => {
+    if (log.date) {
+       const d = new Date(log.date);
+       if (!isNaN(d.getTime())) {
+         const dayName = daysOfWeek[d.getDay()];
+         const dayIndex = rawGraphData.findIndex(x => x.day === dayName);
+         if (dayIndex !== -1) {
+           rawGraphData[dayIndex].amount += parseFloat(log.cost.replace(/[\$₹]/g, '')) || 0;
+         }
+       }
+    }
+  });
+
+  const graphData = [];
+  for (let i = 6; i >= 0; i--) {
+    const targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() - i);
+    const dayName = daysOfWeek[targetDate.getDay()];
+    graphData.push(rawGraphData.find(w => w.day === dayName) || { day: dayName, amount: 0 });
+  }
   const maxGraph = Math.max(...graphData.map(d => d.amount), 1);
 
   // Vehicle Specific Aggregation
@@ -170,22 +192,8 @@ export default function Expenses() {
                   ₹{fleetFuelSpend.toFixed(2)}
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', height: '120px', paddingBottom: '10px' }}>
-                {graphData.map((d, i) => (
-                  <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ 
-                      width: '32px', 
-                      height: `${(d.amount / maxGraph) * 100}px`, 
-                      backgroundColor: i === 6 ? 'var(--primary)' : 'rgba(0,0,0,0.1)', 
-                      borderRadius: '4px 4px 0 0',
-                      transition: 'height 1s cubic-bezier(0.4, 0, 0.2, 1)'
-                    }}></div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: i === 6 ? 'bold' : 'normal' }}>{d.day}</div>
-                  </div>
-                ))}
               </div>
             </div>
-          </div>
 
           {/* Middle Section: Vehicle List */}
           <h2 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)', marginTop: '8px' }}>Vehicles</h2>

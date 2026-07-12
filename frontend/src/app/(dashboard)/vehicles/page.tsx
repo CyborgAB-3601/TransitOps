@@ -492,19 +492,30 @@ export default function Vehicles() {
                     </div>
                   {/* Assigned Driver Card */}
                   {(() => {
-                    const assigned = drivers.length > 0 ? drivers[0] : { name: 'Sarah Connor', license: 'DL-847291', expiry: '12/2026' };
-                    const initials = assigned.name.split(' ').map((n: string) => n[0]).join('').substring(0, 2);
+                    const assignedDriverName = selectedVehicle.assignedDriver;
+                    const assigned = drivers.find(d => d.name === assignedDriverName);
+                    
                     return (
                       <div className="card" style={{ gridColumn: 'span 12', padding: '16px', backgroundColor: 'var(--accent-mint)', display: 'flex', alignItems: 'center', gap: '16px' }}>
-                        <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: '#004d30', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '1rem', flexShrink: 0 }}>{initials}</div>
+                        {assigned ? (
+                          <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: '#004d30', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '1rem', flexShrink: 0 }}>
+                             {assigned.name.split(' ').map((n: string) => n[0]).join('').substring(0, 2)}
+                          </div>
+                        ) : (
+                          <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: 'rgba(0, 77, 48, 0.2)', color: '#004d30', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '1rem', flexShrink: 0 }}>
+                             ?
+                          </div>
+                        )}
                         <div style={{ flex: 1 }}>
                           <div style={{ color: 'rgba(0, 77, 48, 0.7)', fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '2px' }}>Assigned Driver</div>
-                          <div style={{ fontSize: '1rem', fontWeight: 'bold', color: '#004d30' }}>{assigned.name}</div>
+                          <div style={{ fontSize: '1rem', fontWeight: 'bold', color: '#004d30' }}>{assigned ? assigned.name : 'Unassigned'}</div>
                         </div>
-                        <div style={{ textAlign: 'right' }}>
-                          <div style={{ color: 'rgba(0, 77, 48, 0.7)', fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '2px' }}>License • Exp: {assigned.expiry}</div>
-                          <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#004d30' }}>{assigned.license}</div>
-                        </div>
+                        {assigned && (
+                          <div style={{ textAlign: 'right' }}>
+                            <div style={{ color: 'rgba(0, 77, 48, 0.7)', fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '2px' }}>License • Exp: {assigned.expiry}</div>
+                            <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#004d30' }}>{assigned.license}</div>
+                          </div>
+                        )}
                       </div>
                     );
                   })()}

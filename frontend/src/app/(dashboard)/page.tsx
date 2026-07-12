@@ -41,7 +41,7 @@ export default function Dashboard() {
           <div>
             <h2 style={{ margin: 0, fontSize: '2rem', color: '#3b2f5b' }}>Fleet is running smoothly.</h2>
             <p style={{ color: 'rgba(59, 47, 91, 0.7)', marginTop: '8px', fontSize: '1.1rem' }}>
-              You have {loading ? '...' : stats.activeTrips} active trips right now. No critical maintenance alerts.
+              You have {loading ? '...' : stats.activeTrips} vehicles in active transit right now. No critical alerts.
             </p>
           </div>
           <div style={{ display: 'flex', gap: '16px' }}>
@@ -50,11 +50,12 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Small KPI 1 */}
         <div className="card" style={{ gridColumn: 'span 4', gridRow: 'span 1', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: 500 }}>Active Vehicles</div>
+          <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: 500 }}>Vehicles Not Operational</div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <div style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>{loading ? '...' : stats.vehicles}</div>
+            <div style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
+              {loading ? '...' : `${stats.nonOperational || 0}/${stats.vehicles || 0}`}
+            </div>
           </div>
         </div>
 
@@ -68,11 +69,10 @@ export default function Dashboard() {
         <div className="card" style={{ gridColumn: 'span 6', gridRow: 'span 2', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
              <h3 style={{ margin: 0, fontSize: '1.1rem' }}>Weekly Trips</h3>
-             <span className="pill pill-available">+14% vs last week</span>
           </div>
           <div style={{ flex: 1, minHeight: '150px' }}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={WEEKLY_TRIPS}>
+              <BarChart data={stats.weeklyTrips || WEEKLY_TRIPS}>
                 <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-secondary)', fontSize: 12 }} />
                 <Tooltip cursor={{ fill: 'rgba(0,0,0,0.02)' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: 'var(--shadow-soft)' }} />
                 <Bar dataKey="trips" fill="var(--text-primary)" radius={[4, 4, 4, 4]} barSize={32} />

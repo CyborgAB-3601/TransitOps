@@ -4,7 +4,19 @@ import { useRouter } from 'next/navigation';
 
 export default function Topbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [role, setRole] = useState('Manager');
+  const [name, setName] = useState('S.Abhinav');
   const router = useRouter();
+
+  React.useEffect(() => {
+    const savedRole = localStorage.getItem('userRole') || 'Fleet Manager';
+    setRole(savedRole);
+    if (savedRole === 'Driver') {
+      setName(localStorage.getItem('driverName') || 'S.Abhinav');
+    } else {
+      setName('S.Abhinav');
+    }
+  }, []);
 
   const handleLogout = () => {
     router.push('/login');
@@ -44,11 +56,11 @@ export default function Topbar() {
           onClick={() => setIsMenuOpen(!isMenuOpen)}
         >
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>Alex Fleet</div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Manager</div>
+            <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{name}</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{role}</div>
           </div>
           <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--accent-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#002c66', fontWeight: 'bold' }}>
-            AF
+            {name.substring(0, 2).toUpperCase()}
           </div>
 
           {/* Logout Dropdown Menu */}
