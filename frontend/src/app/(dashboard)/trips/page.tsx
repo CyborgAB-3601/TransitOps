@@ -32,8 +32,8 @@ export default function Trips() {
   // Default map center set to New Delhi, India
   const [mapCenter, setMapCenter] = useState<[number, number]>([28.6139, 77.2090]);
 
-  const sourceTimeout = useRef<NodeJS.Timeout>();
-  const destTimeout = useRef<NodeJS.Timeout>();
+  const sourceTimeout = useRef<NodeJS.Timeout | null>(null);
+  const destTimeout = useRef<NodeJS.Timeout | null>(null);
 
   const fetchTrips = () => {
     fetch('/api/trips')
