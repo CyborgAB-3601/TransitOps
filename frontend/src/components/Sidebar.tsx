@@ -12,7 +12,7 @@ export default function Sidebar() {
     setRole(localStorage.getItem('userRole') || 'Fleet Manager');
   }, []);
 
-    const links = [
+    let displayLinks = [
       { name: 'Dashboard', href: '/' },
       { name: 'Vehicles', href: '/vehicles' },
       { name: 'Drivers', href: '/drivers' },
@@ -24,6 +24,14 @@ export default function Sidebar() {
       { name: 'Settings', href: '/settings' },
     ];
 
+    if (role === 'Safety Officer') {
+      displayLinks = [
+        { name: 'Safety', href: '/safety' },
+        { name: 'Vehicles', href: '/vehicles' },
+        { name: 'Maintenance', href: '/maintenance' }
+      ];
+    }
+
   return (
     <aside className="card" style={{ width: '260px', display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box' }}>
       <div style={{ marginBottom: '40px', padding: '0 12px' }}>
@@ -33,11 +41,10 @@ export default function Sidebar() {
       </div>
 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-        {links.map((link) => {
+        {displayLinks.map((link) => {
           if (role === 'Financial Analyst' && link.name !== 'Analytics') return null;
           if (role !== 'Financial Analyst' && link.name === 'Analytics') return null;
           
-          if (role === 'Safety Officer' && !['Safety', 'Vehicles'].includes(link.name)) return null;
           if (role !== 'Safety Officer' && link.name === 'Safety') return null;
           
           const isActive = pathname === link.href;

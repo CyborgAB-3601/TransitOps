@@ -15,7 +15,7 @@ export async function GET() {
         vehicle: s.vehicle_id ? s.vehicle_id[1] : 'Unknown',
         date: 'Today',
         type: s.description || 'General Expense',
-        cost: "$" + (s.amount || 0).toFixed(2),
+        cost: "₹" + (s.amount || 0).toFixed(2),
       }));
 
     return NextResponse.json({ success: true, data: formatted });

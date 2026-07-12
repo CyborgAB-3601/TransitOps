@@ -53,9 +53,11 @@ export default function Trips() {
 
     // Fetch Vehicles and Drivers for dropdowns
     fetch('/api/vehicles').then(r => r.json()).then(d => {
-      if (d.success && d.data.length > 0) {
-        setVehicles(d.data);
-        setSelectedVehicle(d.data[0].id);
+      const list = Array.isArray(d) ? d : (d.data || []);
+      const availableVehicles = list.filter((v: any) => v.status === 'Available');
+      if (availableVehicles.length > 0) {
+        setVehicles(availableVehicles);
+        setSelectedVehicle(availableVehicles[0].id);
       }
     });
 

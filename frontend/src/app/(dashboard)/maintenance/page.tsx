@@ -6,6 +6,8 @@ export default function Maintenance() {
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   
+  const [role, setRole] = useState<string | null>(null);
+  
   // Form State
   const [selectedVehicle, setSelectedVehicle] = useState('');
   const [serviceType, setServiceType] = useState('');
@@ -29,18 +31,41 @@ export default function Maintenance() {
   };
 
   useEffect(() => {
+    setRole(localStorage.getItem('userRole') || 'Fleet Manager');
     fetchLogs();
     
-    // Fetch live vehicles for the dropdown
     fetch('/api/vehicles')
       .then(res => res.json())
       .then(data => {
-        if (data.success && data.data.length > 0) {
-          setVehicles(data.data);
-          setSelectedVehicle(data.data[0].id);
+        const list = Array.isArray(data) ? data : (data.data || []);
+        if (list.length > 0) {
+          setVehicles(list);
+          setSelectedVehicle(list[0].id);
         }
       });
   }, []);
+
+  const handleReinstate = async (vehicle: any) => {
+    if (!confirm(`Mark ${vehicle.id} as repaired and available?`)) return;
+    try {
+      const res = await fetch(`/api/vehicles/${vehicle.odoo_id}/state`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stateName: 'Available' })
+      });
+      const data = await res.json();
+      if (data.success) {
+        // Refresh vehicles
+        const vRes = await fetch('/api/vehicles');
+        const vData = await vRes.json();
+        if (vData.success) setVehicles(vData.data);
+      } else {
+        alert("Error reinstating vehicle: " + data.error);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!selectedVehicle || !serviceType || !cost) {
@@ -80,23 +105,60 @@ export default function Maintenance() {
         <h1 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-secondary)' }}>Maintenance Logs (Live)</h1>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', flexGrow: 1 }}>
+      <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start' }}>
         
-        {/* Form to log new maintenance */}
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', height: 'fit-content' }}>
-          <h3 style={{ margin: 0, color: 'var(--text-primary)' }}>New Service Record</h3>
-          
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Select Vehicle</label>
-            <select value={selectedVehicle} onChange={e => setSelectedVehicle(e.target.value)} style={{ padding: '10px', borderRadius: '6px', border: '1px solid rgba(0,0,0,0.05)', backgroundColor: 'rgba(0,0,0,0.02)', color: 'var(--text-primary)' }}>
-              {vehicles.map(v => (
-                <option key={v.id} value={v.id}>{v.id} ({v.model})</option>
-              ))}
-            </select>
+        {role === 'Safety Officer' ? (
+          <div style={{ flex: 1 }}>
+            {vehicles.filter(v => v.status === 'Maintenance').length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-secondary)' }}>
+                No vehicles are currently in maintenance.
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
+                {vehicles.filter(v => v.status === 'Maintenance').map((v, i) => {
+                  const activeLog = maintenance.find(m => m.vehicle === v.id && m.status === 'Active');
+                  const reason = activeLog ? activeLog.type : 'Scheduled Maintenance';
+                  return (
+                  <div key={i} className="card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', border: '1px solid rgba(0,0,0,0.05)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div style={{ fontWeight: 700, fontSize: '1.2rem' }}>{v.id}</div>
+                      <span className="pill pill-in-shop">{v.status}</span>
+                    </div>
+                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{v.model} • {v.type}</div>
+                    
+                    <div style={{ padding: '12px', backgroundColor: '#fff7ed', border: '1px solid #ffedd5', borderRadius: '8px', color: '#9a3412', fontSize: '0.85rem', fontWeight: 500 }}>
+                      <span style={{ fontWeight: 700 }}>Reason:</span> {reason}
+                    </div>
+                    
+                    <button 
+                      className="btn-primary" 
+                      style={{ marginTop: 'auto', padding: '12px', width: '100%', backgroundColor: '#166534', color: 'white', border: 'none' }}
+                      onClick={() => handleReinstate(v)}
+                    >
+                      Complete
+                    </button>
+                  </div>
+                )})}
+              </div>
+            )}
           </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Category</label>
+        ) : (
+          <>
+            {/* Submit Maintenance Record (Fleet Manager) */}
+            <div className="card" style={{ flex: 1, minWidth: '300px' }}>
+              <h3 style={{ margin: 0, marginBottom: '24px', color: 'var(--text-primary)' }}>Log Maintenance</h3>
+              
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
+                <label style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Select Vehicle</label>
+                <select value={selectedVehicle} onChange={e => setSelectedVehicle(e.target.value)} style={{ padding: '10px', borderRadius: '6px', border: '1px solid rgba(0,0,0,0.05)', backgroundColor: 'rgba(0,0,0,0.02)', color: 'var(--text-primary)' }}>
+                  {vehicles.map((v, i) => (
+                    <option key={i} value={v.id}>{v.id} - {v.model}</option>
+                  ))}
+                </select>
+              </div>
+              
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
+                <label style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Category</label>
             <select value={category} onChange={e => setCategory(e.target.value)} style={{ padding: '10px', borderRadius: '6px', border: '1px solid rgba(0,0,0,0.05)', backgroundColor: 'rgba(0,0,0,0.02)', color: 'var(--text-primary)' }}>
               <option value="service">Maintenance / Service</option>
               <option value="contract">Leasing / Contract</option>
@@ -109,7 +171,7 @@ export default function Maintenance() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Estimated Cost ($)</label>
+            <label style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Estimated Cost (₹)</label>
             <input type="number" value={cost} onChange={e => setCost(e.target.value)} placeholder="0.00" style={{ padding: '10px', borderRadius: '6px', border: '1px solid rgba(0,0,0,0.05)', backgroundColor: 'rgba(0,0,0,0.02)', color: 'var(--text-primary)' }} />
           </div>
 
@@ -117,8 +179,10 @@ export default function Maintenance() {
             {submitting ? 'Submitting...' : 'Submit Record'}
           </button>
         </div>
+        </>
+        )}
 
-        {/* Maintenance History Table */}
+        {/* Maintenance History Table - Shared by both roles */}
         <div className="card table-container" style={{ position: 'relative', minHeight: '300px', flexGrow: 2, overflowY: 'auto' }}>
           <h3 style={{ margin: 0, marginBottom: '16px', color: 'var(--text-primary)' }}>Recent Services</h3>
           {loading ? (
@@ -139,6 +203,7 @@ export default function Maintenance() {
                   <th>Service Type</th>
                   <th>Cost</th>
                   <th>Status</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -153,6 +218,22 @@ export default function Maintenance() {
                       <td>{m.cost}</td>
                       <td>
                         <span className={`pill ${pillClass}`}>{m.status}</span>
+                      </td>
+                      <td>
+                        {m.status === 'Active' && (() => {
+                          const vehicleObj = vehicles.find(v => m.vehicle.includes(v.id));
+                          return vehicleObj ? (
+                            <button 
+                              onClick={() => {
+                                handleReinstate(vehicleObj).then(() => fetchLogs());
+                              }} 
+                              className="btn-primary" 
+                              style={{ padding: '6px 12px', fontSize: '0.75rem', backgroundColor: '#166534', color: 'white', border: 'none' }}
+                            >
+                              Complete
+                            </button>
+                          ) : <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>N/A</span>;
+                        })()}
                       </td>
                     </tr>
                   )

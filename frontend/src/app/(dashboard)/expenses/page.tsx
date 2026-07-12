@@ -24,9 +24,11 @@ export default function Expenses() {
       fetch('/api/fuel').then(res => res.json()),
       fetch('/api/expenses').then(res => res.json())
     ]).then(([vehData, maintData, fuelData, expData]) => {
-      if (vehData.success) {
-         setVehicles(vehData.data);
-         if (vehData.data.length > 0) setNewFuel(prev => ({ ...prev, vehicle_license: vehData.data[0].id }));
+      const vehList = Array.isArray(vehData) ? vehData : (vehData.data || []);
+      setVehicles(vehList);
+      if (vehList.length > 0) {
+         setNewFuel(prev => ({ ...prev, vehicle_license: vehList[0].id }));
+         setNewExpense(prev => ({ ...prev, vehicle_license: vehList[0].id }));
       }
       
       const allLogs = [
@@ -60,7 +62,7 @@ export default function Expenses() {
       if (data.success) {
         setIsAddingFuel(false);
         setNewFuel({ vehicle_license: vehicles.length > 0 ? vehicles[0].id : '', cost: '', liters: '' });
-        fetchData();
+        fetchLogs();
       } else {
         alert("Error logging fuel: " + data.error);
       }
@@ -96,8 +98,8 @@ export default function Expenses() {
   // Fleet Aggregation Logic
   const isFuel = (type: string) => type.toLowerCase().includes('fuel') || type.toLowerCase().includes('petrol') || type.toLowerCase().includes('diesel');
   
-  const fleetFuelSpend = logs.filter(l => isFuel(l.type)).reduce((acc, l) => acc + parseFloat(l.cost.replace('$', '')), 0);
-  const fleetMaintSpend = logs.filter(l => !isFuel(l.type)).reduce((acc, l) => acc + parseFloat(l.cost.replace('$', '')), 0);
+  const fleetFuelSpend = logs.filter(l => isFuel(l.type)).reduce((acc, l) => acc + parseFloat(l.cost.replace(/[\$₹]/g, '')), 0);
+  const fleetMaintSpend = logs.filter(l => !isFuel(l.type)).reduce((acc, l) => acc + parseFloat(l.cost.replace(/[\$₹]/g, '')), 0);
 
   // Mocking past 6 days + today's real spend for the CSS Graph
   const graphData = [
@@ -114,26 +116,26 @@ export default function Expenses() {
   // Vehicle Specific Aggregation
   const getVehicleFuelStats = (licensePlate: string) => {
     const vLogs = logs.filter(l => l.vehicle.includes(licensePlate) && isFuel(l.type));
-    const total = vLogs.reduce((acc, l) => acc + parseFloat(l.cost.replace('$', '')), 0);
-    const estLiters = vLogs.reduce((acc, l) => acc + (parseFloat(l.cost.replace('$', '')) / 1.5), 0).toFixed(1);
+    const total = vLogs.reduce((acc, l) => acc + parseFloat(l.cost.replace(/[\$₹]/g, '')), 0);
+    const estLiters = vLogs.reduce((acc, l) => acc + (parseFloat(l.cost.replace(/[\$₹]/g, '')) / 1.5), 0).toFixed(1);
     return { total, estLiters, count: vLogs.length, all: vLogs, recent: vLogs.slice(0, 3) };
   };
 
   const getVehicleMaintStats = (licensePlate: string) => {
     const vLogs = logs.filter(l => l.vehicle.includes(licensePlate) && String(l.id).startsWith('MNT-'));
-    const total = vLogs.reduce((sum, l) => sum + parseFloat(l.cost.replace('$', '')), 0);
+    const total = vLogs.reduce((sum, l) => sum + parseFloat(l.cost.replace(/[\$₹]/g, '')), 0);
     return { total, count: vLogs.length, recent: vLogs.slice(0, 3), all: vLogs };
   };
 
   const getVehicleOtherStats = (licensePlate: string) => {
     const vLogs = logs.filter(l => l.vehicle.includes(licensePlate) && String(l.id).startsWith('EXP-'));
-    const total = vLogs.reduce((sum, l) => sum + parseFloat(l.cost.replace('$', '')), 0);
+    const total = vLogs.reduce((sum, l) => sum + parseFloat(l.cost.replace(/[\$₹]/g, '')), 0);
     return { total, count: vLogs.length, recent: vLogs.slice(0, 3), all: vLogs };
   };
 
   const getVehicleSalaryStats = (licensePlate: string) => {
     const vLogs = logs.filter(l => l.vehicle.includes(licensePlate) && l.type.toLowerCase().includes('salary'));
-    const total = vLogs.reduce((acc, l) => acc + parseFloat(l.cost.replace('$', '')), 0);
+    const total = vLogs.reduce((acc, l) => acc + parseFloat(l.cost.replace(/[\$₹]/g, '')), 0);
     return { total, count: vLogs.length, recent: vLogs.slice(0, 3), all: vLogs };
   };
 
@@ -165,7 +167,7 @@ export default function Expenses() {
               <div>
                 <h3 style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: 500 }}>Total Fleet Fuel Spend</h3>
                 <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: 'var(--text-primary)', marginTop: '4px' }}>
-                  ${fleetFuelSpend.toFixed(2)}
+                  ₹{fleetFuelSpend.toFixed(2)}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', height: '120px', paddingBottom: '10px' }}>
@@ -204,7 +206,7 @@ export default function Expenses() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
                      <div style={{ textAlign: 'right' }}>
                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Total Fuel</div>
-                       <div style={{ fontWeight: 'bold', color: '#1d4ed8', fontSize: '1.1rem', marginTop: '2px' }}>${fuelStats.total.toFixed(2)}</div>
+                       <div style={{ fontWeight: 'bold', color: '#1d4ed8', fontSize: '1.1rem', marginTop: '2px' }}>₹{fuelStats.total.toFixed(2)}</div>
                      </div>
                      <div style={{ color: 'var(--text-secondary)', opacity: 0.5 }}>→</div>
                   </div>
@@ -294,7 +296,7 @@ export default function Expenses() {
                   <div className="card bento-hover" onClick={() => setExpandedSection('fuel')} style={{ gridColumn: 'span 6', padding: '16px', backgroundColor: 'rgba(59, 130, 246, 0.1)', cursor: 'pointer' }}>
                     <div style={{ color: 'rgba(30, 58, 138, 0.7)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'uppercase' }}>Total Fuel</div>
                     <div style={{ fontSize: '1.4rem', fontWeight: 'bold', marginTop: '8px', color: '#1e3a8a' }}>
-                      ${getVehicleFuelStats(selectedVehicle.id).total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                      ₹{getVehicleFuelStats(selectedVehicle.id).total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
                     </div>
                   </div>
                   
@@ -302,7 +304,7 @@ export default function Expenses() {
                   <div className="card bento-hover" onClick={() => setExpandedSection('maint')} style={{ gridColumn: 'span 6', padding: '16px', backgroundColor: 'var(--status-retired)', cursor: 'pointer' }}>
                     <div style={{ color: 'rgba(153, 27, 27, 0.8)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'uppercase' }}>Total Expense</div>
                     <div style={{ fontSize: '1.4rem', fontWeight: 'bold', marginTop: '8px', color: '#7f1d1d' }}>
-                      ${getVehicleMaintStats(selectedVehicle.id).total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                      ₹{getVehicleMaintStats(selectedVehicle.id).total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
                     </div>
                   </div>
 
@@ -310,7 +312,7 @@ export default function Expenses() {
                   <div className="card bento-hover" onClick={() => setExpandedSection('others')} style={{ gridColumn: 'span 6', padding: '16px', backgroundColor: 'var(--status-in-shop)', cursor: 'pointer' }}>
                     <div style={{ color: '#8a4d0f', fontSize: '0.8rem', fontWeight: 600, textTransform: 'uppercase' }}>Other Expenses</div>
                     <div style={{ fontSize: '1.4rem', fontWeight: 'bold', marginTop: '8px', color: '#8a4d0f' }}>
-                      ${getVehicleOtherStats(selectedVehicle.id).total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                      ₹{getVehicleOtherStats(selectedVehicle.id).total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
                     </div>
                   </div>
 
@@ -318,7 +320,7 @@ export default function Expenses() {
                   <div className="card bento-hover" onClick={() => setExpandedSection('salary')} style={{ gridColumn: 'span 6', padding: '16px', backgroundColor: 'var(--accent-lavender)', cursor: 'pointer' }}>
                     <div style={{ color: 'rgba(59, 47, 91, 0.8)', fontSize: '0.8rem', fontWeight: 600, textTransform: 'uppercase' }}>Driver Salary</div>
                     <div style={{ fontSize: '1.4rem', fontWeight: 'bold', marginTop: '8px', color: '#3b2f5b' }}>
-                      ${getVehicleSalaryStats(selectedVehicle.id).total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                      ₹{getVehicleSalaryStats(selectedVehicle.id).total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
                     </div>
                   </div>
 
@@ -441,7 +443,7 @@ export default function Expenses() {
                   <input required type="number" step="0.01" placeholder="0.00" value={newFuel.liters} onChange={e => setNewFuel({...newFuel, liters: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd' }} />
                 </div>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Total Cost ($)</label>
+                  <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Total Cost (₹)</label>
                   <input required type="number" step="0.01" placeholder="0.00" value={newFuel.cost} onChange={e => setNewFuel({...newFuel, cost: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd' }} />
                 </div>
               </div>
@@ -502,7 +504,7 @@ export default function Expenses() {
                 </div>
                 
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Total Cost ($)</label>
+                  <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Total Cost (₹)</label>
                   <input 
                     required 
                     type="number" 

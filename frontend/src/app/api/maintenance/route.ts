@@ -22,7 +22,7 @@ export async function GET() {
       vehicle: s.vehicle_id ? s.vehicle_id[1] : 'Unknown',
       date: 'Today', // Hardcoded as fallback since field differs by Odoo version
       type: s.description || 'General Service',
-      cost: `$${(s.amount || 0).toFixed(2)}`,
+      cost: `₹${(s.amount || 0).toFixed(2)}`,
       status: s.state === 'done' ? 'Completed' : 'Active'
     }));
 
@@ -66,6 +66,12 @@ export async function POST(req: Request) {
         description: type,
         service_type_id: serviceTypeId
       }]);
+
+      // 4. Update vehicle state to Maintenance
+      const maintStates = await execute_kw('fleet.vehicle.state', 'search', [[['name', '=', 'Maintenance']]]);
+      if (maintStates.length > 0) {
+        await execute_kw('fleet.vehicle', 'write', [[vehicleId], { state_id: maintStates[0] }]);
+      }
 
       return NextResponse.json({ success: true, id: newLogId });
     }

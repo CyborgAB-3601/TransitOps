@@ -28,6 +28,14 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     // 3. Update the vehicle
     await execute_kw('fleet.vehicle', 'write', [[vehicleId], { state_id: targetStateId }]);
 
+    // 4. If moving to Available, close open maintenance logs
+    if (stateName === 'Available') {
+      const activeServices = await execute_kw('fleet.vehicle.log.services', 'search', [[['vehicle_id', '=', vehicleId], ['state', '!=', 'done'], ['description', 'not ilike', 'Trip']]]);
+      if (activeServices.length > 0) {
+        await execute_kw('fleet.vehicle.log.services', 'write', [activeServices, { state: 'done' }]);
+      }
+    }
+
     return NextResponse.json({ success: true, message: `Vehicle state updated to ${stateName}` });
   } catch (error: any) {
     console.error("Vehicle State Update Error:", error);
