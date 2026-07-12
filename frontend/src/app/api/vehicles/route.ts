@@ -1,16 +1,31 @@
 import { NextResponse } from 'next/server';
 import { execute_kw } from '@/lib/odoo';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const vehicles = await execute_kw('fleet.vehicle', 'search_read', [[]], { 
-      fields: ['license_plate', 'model_id', 'odometer', 'description', 'state_id', 'image_1920'],
+      fields: ['license_plate', 'model_id', 'odometer', 'description', 'state_id', 'image_1920', 'car_value', 'net_car_value'],
       limit: 50
+    });
+
+    let contractError = null;
+    const contracts = await execute_kw('fleet.vehicle.log.contract', 'search_read', [[]], {
+      limit: 100
+    }).catch((e: any) => {
+      contractError = e.message;
+      return [];
     });
 
     // Map Odoo data to frontend structure
     const formattedVehicles = vehicles.map((v: any) => {
       const descClean = v.description ? v.description.replace(/<[^>]*>?/gm, '') : '';
+      
+      const vContract = contracts.find((c: any) => c.vehicle_id && c.vehicle_id[0] === v.id);
+      // Odoo varies between 'cost_generated', 'sum_cost', 'cost_amount', and 'amount' for Activation/Total cost.
+      const contractCost = vContract ? (vContract.cost_generated || vContract.sum_cost || vContract.cost_amount || vContract.amount) : null;
+
       return {
         id: v.license_plate || 'UNKNOWN',
         odoo_id: v.id,
@@ -19,11 +34,12 @@ export async function GET() {
         capacity: descClean.includes('Capacity:') ? descClean.split('Capacity:')[1].trim() : 'N/A',
         odo: v.odometer || 0,
         status: v.state_id ? v.state_id[1] : 'Available',
-        image: v.image_1920 || null
+        image: v.image_1920 || null,
+        initialCost: v.net_car_value || v.car_value || contractCost || 0 // Strictly from Odoo
       };
     });
 
-    return NextResponse.json({ success: true, data: formattedVehicles });
+    return NextResponse.json(formattedVehicles);
   } catch (error: any) {
     console.error("Odoo API Error:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

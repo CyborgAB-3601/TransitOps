@@ -13,6 +13,15 @@ export default function Drivers() {
     expiry: '',
     image_base64: ''
   });
+  const [isEditing, setIsEditing] = useState(false);
+  const [editDriver, setEditDriver] = useState({
+    odoo_id: '',
+    name: '',
+    license: '',
+    category: 'Heavy Rigid',
+    expiry: '',
+    image_base64: ''
+  });
   const [submitting, setSubmitting] = useState(false);
 
   const fetchDrivers = () => {
@@ -46,6 +55,14 @@ export default function Drivers() {
     }
   };
 
+  const formatExpiry = (value: string) => {
+    const cleaned = value.replace(/\D/g, '');
+    if (cleaned.length >= 3) {
+      return `${cleaned.slice(0, 2)}/${cleaned.slice(2, 6)}`;
+    }
+    return cleaned;
+  };
+
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -68,13 +85,59 @@ export default function Drivers() {
     setSubmitting(false);
   };
 
+  const openEditModal = () => {
+    setEditDriver({
+      odoo_id: selectedDriver.odoo_id,
+      name: selectedDriver.name,
+      license: selectedDriver.license,
+      category: selectedDriver.category,
+      expiry: selectedDriver.expiry,
+      image_base64: ''
+    });
+    setIsEditing(true);
+  };
+
+  const handleEditImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setEditDriver({ ...editDriver, image_base64: reader.result as string });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/drivers', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editDriver)
+      });
+      const data = await res.json();
+      if (data.success) {
+        setIsEditing(false);
+        fetchDrivers();
+        setSelectedDriver(null);
+      } else {
+        alert("Error updating driver: " + data.error);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+    setSubmitting(false);
+  };
+
   return (
     <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start' }}>
       
       {/* Main Table Column */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '24px', minWidth: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h1 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-secondary)' }}>Drivers & Safety Profiles (Live)</h1>
+          <h1 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-secondary)' }}>Drivers</h1>
           <button className="btn-primary" onClick={() => setIsAdding(true)}>+ Add Driver</button>
         </div>
 
@@ -151,12 +214,20 @@ export default function Drivers() {
             <div style={{ position: 'relative', zIndex: 10, padding: '24px', display: 'flex', flexDirection: 'column', height: '100%', overflowY: 'auto' }}>
               
               {/* Header */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px', cursor: 'pointer' }} onClick={() => setSelectedDriver(null)}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="19" y1="12" x2="5" y2="12"></line>
-                  <polyline points="12 19 5 12 12 5"></polyline>
-                </svg>
-                <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 500 }}>Driver Profile</h2>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer' }} onClick={() => setSelectedDriver(null)}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                  </svg>
+                  <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 500 }}>Driver Profile</h2>
+                </div>
+                <button onClick={openEditModal} title="Edit Driver" style={{ width: '36px', height: '36px', borderRadius: '50%', border: '1px solid rgba(0,0,0,0.1)', background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(8px)', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.08)', transition: 'all 0.2s ease', color: 'var(--text-primary)' }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
               </div>
 
               {/* Profile Image Bento */}
@@ -246,7 +317,7 @@ export default function Drivers() {
                 </div>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Expiry Date</label>
-                  <input required type="text" placeholder="MM/YYYY" value={newDriver.expiry} onChange={e => setNewDriver({...newDriver, expiry: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd' }} />
+                  <input required type="text" placeholder="MM/YYYY" maxLength={7} value={newDriver.expiry} onChange={e => setNewDriver({...newDriver, expiry: formatExpiry(e.target.value)})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd' }} />
                 </div>
               </div>
 
@@ -262,6 +333,63 @@ export default function Drivers() {
                 <button type="button" onClick={() => setIsAdding(false)} style={{ flex: 1, padding: '12px', borderRadius: '12px', border: '1px solid #ddd', backgroundColor: 'white', cursor: 'pointer', fontWeight: 600 }}>Cancel</button>
                 <button type="submit" disabled={submitting} className="btn-primary" style={{ flex: 1 }}>
                   {submitting ? 'Saving to Odoo...' : 'Save Driver'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Driver Modal */}
+      {isEditing && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)',
+          zIndex: 2000, display: 'flex', justifyContent: 'center', alignItems: 'center'
+        }}>
+          <div className="card fade-in" style={{ width: '500px', padding: '32px', backgroundColor: 'white', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <h2 style={{ margin: 0 }}>Edit Driver</h2>
+            
+            <form onSubmit={handleEditSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'flex', gap: '16px' }}>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Full Name</label>
+                  <input required type="text" value={editDriver.name} onChange={e => setEditDriver({...editDriver, name: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd' }} />
+                </div>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>License No.</label>
+                  <input required type="text" value={editDriver.license} onChange={e => setEditDriver({...editDriver, license: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd' }} />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '16px' }}>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>License Category</label>
+                  <select value={editDriver.category} onChange={e => setEditDriver({...editDriver, category: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd' }}>
+                    <option value="Heavy Rigid">Heavy Rigid</option>
+                    <option value="Heavy Combination">Heavy Combination</option>
+                    <option value="Light Rigid">Light Rigid</option>
+                    <option value="Standard">Standard</option>
+                  </select>
+                </div>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Expiry Date</label>
+                  <input required type="text" placeholder="MM/YYYY" maxLength={7} value={editDriver.expiry} onChange={e => setEditDriver({...editDriver, expiry: formatExpiry(e.target.value)})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ddd' }} />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <label style={{ fontSize: '0.9rem', fontWeight: 600 }}>Update Profile Photo</label>
+                <div style={{ border: '2px dashed #ddd', borderRadius: '12px', padding: '24px', textAlign: 'center', backgroundColor: '#f9f9fb' }}>
+                  <input type="file" accept="image/*" onChange={handleEditImageUpload} style={{ width: '100%' }} />
+                  {editDriver.image_base64 && <div style={{ marginTop: '12px', color: 'var(--status-available)' }}>New image ready for upload</div>}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+                <button type="button" onClick={() => setIsEditing(false)} style={{ flex: 1, padding: '12px', borderRadius: '12px', border: '1px solid #ddd', backgroundColor: 'white', cursor: 'pointer', fontWeight: 600 }}>Cancel</button>
+                <button type="submit" disabled={submitting} className="btn-primary" style={{ flex: 1 }}>
+                  {submitting ? 'Updating Odoo...' : 'Save Changes'}
                 </button>
               </div>
             </form>

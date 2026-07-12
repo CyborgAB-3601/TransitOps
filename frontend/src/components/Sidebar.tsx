@@ -2,20 +2,27 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const [role, setRole] = useState<string | null>(null);
 
-  const links = [
-    { name: 'Dashboard', href: '/' },
-    { name: 'Vehicles', href: '/vehicles' },
-    { name: 'Drivers', href: '/drivers' },
-    { name: 'Trips', href: '/trips' },
-    { name: 'Maintenance', href: '/maintenance' },
-    { name: 'Fuel & Expenses', href: '/expenses' },
-    { name: 'Analytics', href: '/analytics' },
-    { name: 'Settings', href: '/settings' },
-  ];
+  useEffect(() => {
+    setRole(localStorage.getItem('userRole') || 'Fleet Manager');
+  }, []);
+
+    const links = [
+      { name: 'Dashboard', href: '/' },
+      { name: 'Vehicles', href: '/vehicles' },
+      { name: 'Drivers', href: '/drivers' },
+      { name: 'Trips', href: '/trips' },
+      { name: 'Maintenance', href: '/maintenance' },
+      { name: 'Fuel & Expenses', href: '/expenses' },
+      { name: 'Analytics', href: '/analytics' },
+      { name: 'Safety', href: '/safety' },
+      { name: 'Settings', href: '/settings' },
+    ];
 
   return (
     <aside className="card" style={{ width: '260px', display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box' }}>
@@ -27,6 +34,12 @@ export default function Sidebar() {
 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
         {links.map((link) => {
+          if (role === 'Financial Analyst' && link.name !== 'Analytics') return null;
+          if (role !== 'Financial Analyst' && link.name === 'Analytics') return null;
+          
+          if (role === 'Safety Officer' && !['Safety', 'Vehicles'].includes(link.name)) return null;
+          if (role !== 'Safety Officer' && link.name === 'Safety') return null;
+          
           const isActive = pathname === link.href;
           return (
             <Link 

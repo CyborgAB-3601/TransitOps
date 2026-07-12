@@ -384,7 +384,9 @@ export default function Trips() {
               <tr>
                 <th>Reference ID</th>
                 <th>Vehicle</th>
+                <th>Driver</th>
                 <th>Route Details</th>
+                <th>Est. Distance</th>
                 <th>Date</th>
                 <th>Status</th>
               </tr>
@@ -396,7 +398,9 @@ export default function Trips() {
                   <tr key={i}>
                     <td style={{ fontWeight: 600 }}>{t.id}</td>
                     <td>{t.vehicle}</td>
+                    <td>{t.driver}</td>
                     <td>{t.details}</td>
+                    <td>{t.distance} km</td>
                     <td>{t.date}</td>
                     <td>
                       <span className={`pill ${pillClass}`}>{t.status}</span>

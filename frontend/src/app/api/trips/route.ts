@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { execute_kw } from '@/lib/odoo';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     // Fetch logs that have 'Trip:' in the description or use the Dispatch Trip service type
@@ -9,13 +11,24 @@ export async function GET() {
       limit: 50
     });
 
-    const formattedTrips = trips.map((t: any) => ({
-      id: `TRP-${t.id}`,
-      vehicle: t.vehicle_id ? t.vehicle_id[1] : 'Unknown',
-      details: t.description ? t.description.replace('Trip:', '').trim() : 'N/A',
-      date: t.create_date ? t.create_date.split(' ')[0] : 'Today',
-      status: t.state === 'done' ? 'Completed' : 'Dispatched'
-    }));
+    const formattedTrips = trips.map((t: any) => {
+      const desc = t.description || '';
+      const estDistMatch = desc.match(/Est Dist:\s*([\d.\-]+)km/);
+      const distance = estDistMatch ? estDistMatch[1] : '--';
+      
+      const driverMatch = desc.match(/Driver:\s*([^|]+)/);
+      const driver = driverMatch ? driverMatch[1].trim() : 'Unassigned';
+
+      return {
+        id: `TRP-${t.id}`,
+        vehicle: t.vehicle_id ? t.vehicle_id[1] : 'Unknown',
+        driver,
+        details: desc.replace('Trip:', '').trim(),
+        distance,
+        date: t.create_date ? t.create_date.split(' ')[0] : 'Today',
+        status: t.state === 'done' ? 'Completed' : 'Dispatched'
+      };
+    });
 
     return NextResponse.json({ success: true, data: formattedTrips });
   } catch (error: any) {
@@ -50,6 +63,12 @@ export async function POST(req: Request) {
       description: description,
       service_type_id: tripTypeId
     }]);
+
+    // 4. Automatically update the vehicle's state to "Assigned"
+    const assignedState = await execute_kw('fleet.vehicle.state', 'search', [[['name', '=', 'Assigned']]]);
+    if (assignedState.length > 0) {
+      await execute_kw('fleet.vehicle', 'write', [[vehicleId], { state_id: assignedState[0] }]);
+    }
 
     return NextResponse.json({ success: true, id: newTripId });
   } catch (error: any) {

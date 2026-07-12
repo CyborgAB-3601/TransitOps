@@ -1,9 +1,17 @@
 "use client";
-import React from 'react';
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function Topbar() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const router = useRouter();
+
+  const handleLogout = () => {
+    router.push('/login');
+  };
+
   return (
-    <header className="card" style={{ padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <header className="card" style={{ padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1000 }}>
       <div style={{ position: 'relative', width: '300px' }}>
         <input 
           type="text" 
@@ -31,7 +39,10 @@ export default function Topbar() {
           <div style={{ position: 'absolute', top: 0, right: 0, width: '8px', height: '8px', backgroundColor: 'var(--accent-mint)', borderRadius: '50%', border: '2px solid white' }}></div>
         </div>
         
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+        <div 
+          style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', position: 'relative' }}
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+        >
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>Alex Fleet</div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Manager</div>
@@ -39,6 +50,43 @@ export default function Topbar() {
           <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--accent-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#002c66', fontWeight: 'bold' }}>
             AF
           </div>
+
+          {/* Logout Dropdown Menu */}
+          {isMenuOpen && (
+            <div className="fade-in" style={{
+              position: 'absolute',
+              top: '100%',
+              right: 0,
+              marginTop: '8px',
+              backgroundColor: 'white',
+              borderRadius: '8px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+              border: '1px solid #eee',
+              padding: '8px',
+              zIndex: 100,
+              minWidth: '150px'
+            }}>
+              <button 
+                onClick={handleLogout}
+                style={{
+                  width: '100%',
+                  padding: '10px 16px',
+                  border: 'none',
+                  backgroundColor: '#fee2e2',
+                  color: '#b91c1c',
+                  borderRadius: '6px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  transition: 'background-color 0.2s'
+                }}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#fecaca'}
+                onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#fee2e2'}
+              >
+                Log Out
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>
